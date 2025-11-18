@@ -186,35 +186,6 @@
             margin-top: 5px;
         }
         
-        .total-revenue {
-            background: rgba(40, 40, 60, 0.9);
-            border: 2px solid var(--success);
-            padding: 15px;
-            text-align: center;
-            border-radius: var(--border-radius);
-            margin-top: 15px;
-        }
-        
-        .total-revenue-title {
-            font-size: 16px;
-            margin-bottom: 8px;
-            color: var(--success);
-            font-weight: bold;
-        }
-        
-        .total-revenue-value {
-            font-size: 22px;
-            font-weight: bold;
-            color: var(--success);
-            margin: 8px 0;
-        }
-        
-        .total-revenue-details {
-            font-size: 13px;
-            opacity: 0.8;
-            margin-top: 5px;
-        }
-        
         .btn {
             background: var(--primary);
             color: white;
@@ -311,18 +282,6 @@
             .result-value {
                 font-size: 24px;
             }
-            
-            .total-revenue {
-                padding: 20px;
-            }
-            
-            .total-revenue-title {
-                font-size: 18px;
-            }
-            
-            .total-revenue-value {
-                font-size: 26px;
-            }
         }
         
         /* 大屏桌面适配 */
@@ -382,11 +341,6 @@
                     </div>
                 </div>
                 
-                <div class="form-group">
-                    <label for="mixBuyerCount">混子买家数量</label>
-                    <input type="number" id="mixBuyerCount" placeholder="例如：10" value="10" min="1">
-                </div>
-                
                 <button class="btn" id="calculateBtn">计算支付金额</button>
             </div>
             
@@ -413,25 +367,17 @@
                 </div>
             </div>
             
-            <div class="total-revenue" id="totalRevenueSection" style="display: none;">
-                <div class="total-revenue-title">买家应收总额</div>
-                <div class="total-revenue-value" id="totalRevenueValue">0.00 元</div>
-                <div class="total-revenue-details" id="totalRevenueDetails"></div>
-            </div>
-            
             <div class="info-section">
                 <h3>计算公式说明</h3>
                 <p>主C/副C支付总额 = 到手泰拉 ÷ 对应泰拉比例</p>
                 <p>混子支付总额 = (到手泰拉 ÷ 混子泰拉比例) + 混子买家车费</p>
-                <p>买家应收总额 = 主C支付款 + 副C支付款 + 混子支付款 × 混子买家数量 - 20</p>
                 
                 <h3>使用说明</h3>
                 <ul>
                     <li>输入您期望获得的泰拉数量</li>
                     <li>分别设置主C、副C和混子买家的泰拉比例</li>
                     <li>设置混子买家的车费（主C和副C无车费）</li>
-                    <li>设置混子买家的数量</li>
-                    <li>点击"计算支付金额"按钮查看所有结果</li>
+                    <li>点击"计算支付金额"按钮查看三种情况的结果</li>
                 </ul>
             </div>
         </div>
@@ -444,19 +390,15 @@
             const subCRatioInput = document.getElementById('subCRatio');
             const mixRatioInput = document.getElementById('mixRatio');
             const serviceFeeInput = document.getElementById('serviceFee');
-            const mixBuyerCountInput = document.getElementById('mixBuyerCount');
             const noFeeCheckbox = document.getElementById('noFee');
             const calculateBtn = document.getElementById('calculateBtn');
             const resultsSection = document.getElementById('resultsSection');
-            const totalRevenueSection = document.getElementById('totalRevenueSection');
             const mainCResult = document.getElementById('mainCResult');
             const subCResult = document.getElementById('subCResult');
             const mixResult = document.getElementById('mixResult');
             const mainCDetails = document.getElementById('mainCDetails');
             const subCDetails = document.getElementById('subCDetails');
             const mixDetails = document.getElementById('mixDetails');
-            const totalRevenueValue = document.getElementById('totalRevenueValue');
-            const totalRevenueDetails = document.getElementById('totalRevenueDetails');
             
             // 无车费复选框事件
             noFeeCheckbox.addEventListener('change', function() {
@@ -476,7 +418,6 @@
             subCRatioInput.addEventListener('input', calculatePayment);
             mixRatioInput.addEventListener('input', calculatePayment);
             serviceFeeInput.addEventListener('input', calculatePayment);
-            mixBuyerCountInput.addEventListener('input', calculatePayment);
             
             // 初始计算
             calculatePayment();
@@ -487,11 +428,9 @@
                 const subCRatio = parseFloat(subCRatioInput.value) || 1;
                 const mixRatio = parseFloat(mixRatioInput.value) || 1;
                 const serviceFee = parseFloat(serviceFeeInput.value) || 0;
-                const mixBuyerCount = parseInt(mixBuyerCountInput.value) || 0;
                 
-                if (teraAmount <= 0 || mainCRatio <= 0 || subCRatio <= 0 || mixRatio <= 0 || mixBuyerCount <= 0) {
+                if (teraAmount <= 0 || mainCRatio <= 0 || subCRatio <= 0 || mixRatio <= 0) {
                     resultsSection.style.display = 'none';
-                    totalRevenueSection.style.display = 'none';
                     return;
                 }
                 
@@ -499,9 +438,6 @@
                 const mainCCost = teraAmount / mainCRatio;
                 const subCCost = teraAmount / subCRatio;
                 const mixCost = (teraAmount / mixRatio) + serviceFee;
-                
-                // 买家应收总额计算
-                const totalRevenue = mainCCost + subCCost + (mixCost * mixBuyerCount) - 20;
                 
                 // 显示结果
                 mainCResult.textContent = mainCCost.toFixed(2) + ' 元';
@@ -512,11 +448,7 @@
                 subCDetails.textContent = `比例: 1:${subCRatio}`;
                 mixDetails.textContent = `比例: 1:${mixRatio}, 车费: ${serviceFee.toFixed(2)}元`;
                 
-                totalRevenueValue.textContent = totalRevenue.toFixed(2) + ' 元';
-                totalRevenueDetails.textContent = `主C: ${mainCCost.toFixed(2)}元 + 副C: ${subCCost.toFixed(2)}元 + 混子: ${mixCost.toFixed(2)}元 × ${mixBuyerCount} - 20元`;
-                
                 resultsSection.style.display = 'flex';
-                totalRevenueSection.style.display = 'block';
             }
         });
     </script>
